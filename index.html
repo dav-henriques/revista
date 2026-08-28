@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Portfólio</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <!-- Anton faz as vezes da Impact (título de revista de skate);
+         Oswald nos chapéus e legendas; PT Serif no corpo de jornal;
+         Permanent Marker nos rabiscos de canetão. -->
+    <link
+        href="https://fonts.googleapis.com/css2?family=Anton&family=Oswald:wght@400;500;600;700&family=Permanent+Marker&family=PT+Serif:ital,wght@0,400;0,700;1,400&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="revista.css">
+</head>
+
+
+
+<body>
+    <!-- POSTERIZER OVERLAY -->
+    <div id="posterizer-overlay"></div>
+
+    <img class="fundo" src="imgs/fundo.png" alt="">
+
+    <style>
+        #posterizer-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 2147483647;
+            pointer-events: none;
+
+            /* Intensidade geral */
+            backdrop-filter:
+                contrast(1.35) saturate(1.15) brightness(1.02);
+
+            -webkit-backdrop-filter:
+                contrast(1.35) saturate(1.15) brightness(1.02);
+
+            /* Mistura do efeito */
+            mix-blend-mode: hard-light;
+
+            /* Suaviza um pouco para não ficar agressivo */
+            opacity: 0.85;
+        }
+    </style>
+
+    <!-- <img id="tv-overlay" src="imgs/tvoverlay.png" alt=""> -->
+
+    <!-- filtro de motion blur horizontal do menu: o JS anima o stdDeviation -->
+    <svg class="defs" aria-hidden="true">
+        <filter id="mblur" x="-30%" y="-10%" width="160%" height="120%">
+            <feGaussianBlur id="mblur-b" in="SourceGraphic" stdDeviation="0 0" />
+        </filter>
+    </svg>
+
+    <!-- <div class="sidemenuhover">
+        <div class="sidemenu" role="button" tabindex="0" aria-expanded="false" aria-label="Menu">
+            <div class="sidemenu__tilt">
+                <div class="sidemenu__art" aria-hidden="true"></div>
+                <span class="sidemenu__vinheta" aria-hidden="true"></span>
+            </div>
+        </div>
+    </div> -->
+
+    <!-- ==========================================================
+         A REVISTA
+         5 folhas = 10 páginas. Cada .folha tem frente (ímpar) e
+         verso (par); o revista.js gira cada uma conforme o scroll.
+         Para trocar as fotos: style="--foto: url(imgs/sua.jpg)"
+         ========================================================== -->
+
+    <main class="revista" style="--folhas:5">
+        <div class="revista__palco">
+            <div class="cena">
+                <div class="livro">
+
+                    <div class="livro__base livro__base--dir">
+                        <div class="pag" style="justify-content:center;align-items:center">
+                        </div>
+                    </div>
+
+                    <!-- ============ FOLHA 1 : capa / expediente ============ -->
+                    <article class="folha">
+                        <div class="face face--frente">
+                            <img class="capadarevista" src="imgs/71Nt64j+xOL._AC_UF1000,1000_QL80_.jpg" alt="">
+                        </div>
+                    </article>
+
+                    <!-- ============ FOLHA 2 : sumário / sobre ============ -->
+                    <article class="folha">
+                        <div class="face face--frente">
+
+                        </div>
+                    </article>
+
+                    <!-- ============ FOLHA 3 : retrato / projetos ============ -->
+                    <article class="folha">
+                        <div class="face face--frente">
+
+                        </div>
+                    </article>
+
+                    <!-- ============ FOLHA 4 : projetos / ferramentas ============ -->
+                    <article class="folha">
+                        <div class="face face--frente">
+
+                        </div>
+                    </article>
+
+                    <!-- ============ FOLHA 5 : contato / contracapa ============ -->
+                    <article class="folha">
+                        <div class="face face--frente">
+
+                        </div>
+                    </article>
+
+                </div>
+            </div>
+        </div>
+    </main>
+
+
+    <div id="crt"></div>
+    <div id="grain"></div>
+
+
+    <script src="script.js"></script>
+    <script src="menu.js" defer></script>
+    <script src="revista.js" defer></script>
+    <script src="postprocess.js"></script>
+</body>
+
+</html>

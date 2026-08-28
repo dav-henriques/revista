@@ -1,0 +1,333 @@
+/* =============================================================
+   PORTFÓLIO — menu lateral
+   -------------------------------------------------------------
+   Fechado, o painel deixa uma beirada de si mesmo aparecendo na
+   borda esquerda; o mouse nessa beirada abre. Sem aba, sem texto
+   de apoio: a própria arte é a isca.
+   Regulagem: só nas variáveis de :root.
+   ============================================================= */
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    image-rendering: pixelated;
+    image-rendering: crisp-edges;
+}
+
+html,
+body {
+    background: #000;
+}
+
+/* textura geral */
+body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+
+    pointer-events: none;
+    z-index: 999999;
+
+    opacity: 0.045;
+
+    background-image:
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+
+    mix-blend-mode: overlay;
+
+    animation: noise 0.18s steps(2) infinite;
+}
+
+/* scanlines MUITO discretas */
+body::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+
+    pointer-events: none;
+    z-index: 999998;
+
+    background:
+        repeating-linear-gradient(to bottom,
+            transparent 0px,
+            transparent 3px,
+            rgba(0, 0, 0, 0.055) 4px);
+
+    opacity: 0.55;
+}
+
+@keyframes noise {
+    0% {
+        transform: translate(0, 0);
+    }
+
+    20% {
+        transform: translate(-1%, 1%);
+    }
+
+    40% {
+        transform: translate(1%, -1%);
+    }
+
+    60% {
+        transform: translate(0.5%, 1%);
+    }
+
+    80% {
+        transform: translate(-1%, -0.5%);
+    }
+
+    100% {
+        transform: translate(0, 0);
+    }
+}
+
+:root {
+    --panel-w: 267px;
+    --panel-h: 551px;
+
+    /* quanto do painel fica espiando quando fechado */
+    --beirada: 30px;
+
+    /* Com JS, a posição do painel é simulada por uma mola no
+       menu.js — rigidez e amortecimento ficam lá, no CFG.
+       O tempo abaixo é só o caminho sem JS. */
+    --sem-js: 420ms;
+}
+
+body {
+    min-height: 100vh;
+    background: radial-gradient(130% 100% at 8% 50%, #1c1e21 0%, #0a0b0c 68%);
+}
+
+.defs {
+    position: absolute;
+    width: 0;
+    height: 0;
+    overflow: hidden;
+}
+
+/* -------------------------------------------------------------
+   1. MOLDURA
+   ------------------------------------------------------------- */
+.sidemenuhover {
+    position: fixed;
+    top: 50%;
+    left: 0;
+    width: var(--panel-w);
+    height: var(--panel-h);
+    transform: translateY(-50%);
+    z-index: 50;
+    pointer-events: none;
+    /* o vazio ao lado não capta o mouse */
+    perspective: 1400px;
+}
+
+/* -------------------------------------------------------------
+   2. PAINEL
+   Só transform: animar `left` obrigaria o navegador a recalcular
+   layout a cada frame.
+   ------------------------------------------------------------- */
+.sidemenu {
+    pointer-events: auto;
+    position: absolute;
+    inset: 0;
+    perspective: 1000px;
+    backface-visibility: hidden;
+    will-change: transform;
+    cursor: pointer;
+
+    /* estado fechado: só a beirada aparece */
+    transform: translate3d(calc(-100% + var(--beirada)), 0, 0);
+}
+
+.sidemenu:focus-visible {
+    outline: 2px solid #ff4d16;
+    outline-offset: 2px;
+}
+
+/* o filtro só entra em cena durante o movimento — filtro SVG
+   ligado o tempo todo custa caro à toa */
+.sidemenu.is-blur {
+    filter: url(#mblur);
+}
+
+.sidemenu__tilt {
+    position: absolute;
+    inset: 0;
+    transform-style: preserve-3d;
+    will-change: transform;
+}
+
+.sidemenu__art {
+    position: absolute;
+    inset: 0;
+    background-image: url(imgs/sidemenu.png);
+    background-position: center;
+    background-size: cover;
+    background-repeat: no-repeat;
+    filter: drop-shadow(10px 12px 0 rgba(0, 0, 0, .5));
+}
+
+.sidemenu__vinheta {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    transform: translateZ(4px);
+    background: radial-gradient(115% 80% at 50% 45%,
+            transparent 50%, rgba(0, 0, 0, .20) 80%, rgba(0, 0, 0, .38) 100%);
+}
+
+/* -------------------------------------------------------------
+   3. MOVIMENTO
+   Com JS, quem escreve o transform do painel é a mola do menu.js,
+   frame a frame — sem keyframe nenhum. É o que deixa a coisa
+   interrompível no meio do caminho sem tranco.
+   Sem JS, uma transição simples dá conta.
+   ------------------------------------------------------------- */
+html:not(.js) .sidemenu {
+    transition: transform var(--sem-js) cubic-bezier(.33, .1, .2, 1);
+}
+
+html:not(.js) .sidemenuhover:hover .sidemenu {
+    transform: none;
+}
+
+/* -------------------------------------------------------------
+   4. ACESSIBILIDADE
+   ------------------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+
+    .sidemenu {
+        transition: transform 160ms linear;
+        filter: none !important;
+    }
+
+    .sidemenu__tilt {
+        transform: none !important;
+    }
+
+    .sidemenuhover.is-open .sidemenu {
+        transform: none;
+    }
+}
+
+
+
+
+/* ============================================================
+   PALCO DE TESTE — pode apagar tudo daqui pra baixo
+   ============================================================ */
+#stage {
+    position: fixed;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    overflow: hidden
+}
+
+#stage .grid {
+    position: absolute;
+    inset: 0;
+    opacity: .5;
+    background-image:
+        repeating-linear-gradient(0deg, #141414 0 1px, transparent 1px 46px),
+        repeating-linear-gradient(90deg, #141414 0 1px, transparent 1px 46px)
+}
+
+#stage .mid {
+    position: relative;
+    text-align: center;
+    padding: 20px
+}
+
+#stage h1 {
+    margin: 0;
+    font-size: clamp(38px, 10vw, 140px);
+    line-height: .85;
+    letter-spacing: -.05em;
+    font-family: Impact, "Arial Black", sans-serif;
+    text-transform: uppercase;
+    font-weight: 400;
+    color: transparent;
+    -webkit-text-stroke: 1px #55534e
+}
+
+#stage h1 b {
+    color: #d9d6cc;
+    -webkit-text-stroke: 0;
+    font-weight: inherit
+}
+
+#stage .sub {
+    margin-top: 16px;
+    font-size: 9px;
+    letter-spacing: .34em;
+    color: #75736b;
+    text-transform: uppercase
+}
+
+#stage .halftone {
+    /* círculo "ditherizado" só com CSS */
+    width: 184px;
+    height: 184px;
+    margin: 26px auto 0;
+    border: 1px solid #3a3a36;
+    background: #000;
+    overflow: hidden
+}
+
+#stage .halftone i {
+    display: block;
+    width: 100%;
+    height: 100%;
+    background: radial-gradient(circle at 42% 38%, #fff 0%, #fff 20%, #b8b8b8 38%, #4a4a4a 56%, #0d0d0d 74%, #000 86%);
+    -webkit-mask-image: radial-gradient(#000 45%, transparent 46%);
+    mask-image: radial-gradient(#000 45%, transparent 46%);
+    -webkit-mask-size: 4px 4px;
+    mask-size: 4px 4px
+}
+
+#stage .ramp {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 36px;
+    background: linear-gradient(90deg, #000, #fff)
+}
+
+#stage .note {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 44px;
+    text-align: center;
+    font-size: 8px;
+    letter-spacing: .24em;
+    color: #4d4b46;
+    text-transform: uppercase
+}
+
+#tv-overlay {
+    z-index: 100;
+    position: fixed;
+}
+
+#centertable {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+#tabletexture {
+    background-image: url(imgs/table.png);
+    background-position: center;
+    background-size: cover;
+    background-repeat: repeat;
+    width: 300vw;
+    height: 300vh;
+    position: fixed;
+    margin-top: 100vh;
+}
